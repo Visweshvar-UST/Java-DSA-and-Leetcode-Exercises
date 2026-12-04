@@ -32,5 +32,6 @@ public class Main {
         myQueue.deQueue();
 
         myQueue.printQueue();
+
     }
 }
