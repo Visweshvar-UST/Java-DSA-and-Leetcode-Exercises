@@ -107,7 +107,7 @@ public class DoublyLinkedList {
             }
         } else {
             for (int i = length-1; i > index; i--) {
-                temp = temp.next;
+                temp = temp.prev;
             }
         }
         return temp;
