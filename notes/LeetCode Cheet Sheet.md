@@ -1316,6 +1316,63 @@ public String longestCommonPrefix(String[] strs) {
       }
       return false;
   }
+  ```
+
+### 441. Arranging Coins (Binary Search on Answer + Triangular Numbers)
+
+
+- **Core Flaw & Doubts:**
+    1. **Fibonacci Confusion:** Thought the coin totals (1, 3, 6, 10, 15...) grow like Fibonacci, so didn't know how to pick `mid`. The gaps only increase by 1 each time (these are **triangular numbers**).
+    2. **Wrong Search Space:** Tried to binary search on the *coin totals*. The search space is the **number of rows `k`** (`0..n`), a plain sorted range. The weird growth only lives inside the check.
+    3. **Yes/No Check Confusion:** Didn't know how to verify a `mid`. The check is one line: `mid * (mid + 1) / 2 <= n`.
+    4. **Formula Typo:** Wrote `m * (m - 1) / 2` instead of `m * (m + 1) / 2`, which counts one row too few.
+    5. **Overflow Hack:** Hard-coded special cases (`n >= 2147450880`, `f != 8`) instead of fixing the cause: `int` overflow when summing. Use `long`.
+    6. **"Quadratic" Word Confusion:** Quadratic just means the unknown is squared (`k²`). Needed it only for the O(1) formula.
+
+
+- **Key Learnings & Mental Blueprint:**
+    - **Pattern Trigger:** "Largest `k` such that condition holds" and the condition looks like **yes yes yes no no** (monotonic). This is **Binary Search on Answer**, finding the *last yes*.
+    - **Coins for `k` full rows:**
+      $$\text{coins}(k) = \frac{k(k+1)}{2}$$
+    - **Last-Yes Template Logic:**
+        - `coins <= n` (yes): save `res = mid`, search right (`b = mid + 1`).
+        - `coins > n` (no): search left (`e = mid - 1`).
+        - No need to prove it's the largest. The range shrinks until no bigger candidate remains.
+    - **Overflow Safety:** Make `m`, `coin`, `b`, `e` all `long`. `m * (m + 1)` overflows `int` for large `n`.
+    - **O(1) Math Alternative:** Solve $k^2 + k - 2n \le 0$ with the quadratic formula:
+      $$k = \frac{\sqrt{8n + 1} - 1}{2}$$
+      Casting to `int` drops the fraction, which is exactly "largest whole `k` that fits". Use `8.0 * n` so the multiplication happens in double and not overflowing `int`.
+
+
+- **Optimal Template:**
+
+  **Approach 1: Binary Search on Rows ($O(\log N)$ Time | $O(1)$ Space)**
+  ```java
+  public int arrangeCoins(int n) {
+      long res = 0;
+      long b = 0, e = n;
+      while (b <= e) {
+          long m = b + (e - b) / 2;
+          long coin = m * (m + 1) / 2;   // (m + 1), NOT (m - 1)
+          if (coin <= n) {
+              res = m;       // valid, remember it
+              b = m + 1;     // try more rows
+          } else {
+              e = m - 1;     // too many rows
+          }
+      }
+      return (int) res;
+  }
+  ```
+
+  **Approach 2: Math Formula ($O(1)$)**
+  ```java
+  public int arrangeCoins(int n) {
+      return (int) ((Math.sqrt(8.0 * n + 1) - 1) / 2);
+  }
+  ```
+  
+
 <a id="arrays-tracking"></a>
 ## 📊 Arrays & Tracking
 
