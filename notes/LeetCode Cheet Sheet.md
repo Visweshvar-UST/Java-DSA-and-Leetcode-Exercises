@@ -1471,7 +1471,7 @@ public String longestCommonPrefix(String[] strs) {
 
       return res;
   }
-
+  ```
 
 
 
@@ -1519,7 +1519,43 @@ public String longestCommonPrefix(String[] strs) {
 
       return result;
   }
+  ```
+
+### 448. Find All Numbers Disappeared in an Array (In-Place Index Marking)
 
 
+- **Core Flaw & Doubts:**
+    1. **`n(n+1)/2` Sum Trap:** The sum formula only finds **one** missing number. With duplicates, several can be missing and one total can't say which.
+    2. **Neighbor-Gap Trap (after sorting):** Comparing `nums[i-1]` and `nums[i]` adds only one number, but a gap can hide many (4 → 7 hides 5 and 6). It also misses gaps before the first and after the last element. Final bound must be `nums.length`, not the largest value.
+    3. **Debug Print Trap:** Left `System.out.println` inside the loop.
 
+
+- **Key Learnings & Mental Blueprint:**
+    - **Pattern Trigger:** Values are in `[1, n]` and the array length is `n`, so every value `v` is a valid index (`v - 1`). The input array can be its own "seen" flags.
+    - **Sign as Visited Flag:** Mark "`v` was seen" by negating `nums[v-1]`. All values are positive, so the sign is free to use and the original value is still recoverable with `Math.abs`.
+    - **Three Details:**
+        1. `Math.abs(nums[i]) - 1`: the slot may already be negated, so read the original value.
+        2. `if (nums[index] > 0)` before negating: with duplicates, negating twice would erase the mark.
+        3. Second pass: a slot still `> 0` was never pointed to, so `i + 1` is missing.
+
+
+- **Optimal Template ($O(N)$ Time / $O(1)$ Extra Space):**
+
+  ```java
+  public List<Integer> findDisappearedNumbers(int[] nums) {
+      List<Integer> res = new ArrayList<>();
+
+      for (int i = 0; i < nums.length; i++) {
+          int index = Math.abs(nums[i]) - 1;   // abs: slot may be marked already
+          if (nums[index] > 0) {               // guard: don't un-mark on duplicates
+              nums[index] = -nums[index];
+          }
+      }
+
+      for (int i = 0; i < nums.length; i++) {
+          if (nums[i] > 0) res.add(i + 1);     // never marked -> i+1 is missing
+      }
+      return res;
+  }
+  ```
 
