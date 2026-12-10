@@ -11,6 +11,7 @@
 - [🗂️ Hash Table & Sets](#hash-table-sets)
 - [🔍 Binary Search & Search Space](#binary-search)
 - [📊 Arrays & Tracking](#arrays-tracking)
+- [💰 Greedy](#greedy)
 
 
 <a id="dp"></a>
@@ -1559,3 +1560,33 @@ public String longestCommonPrefix(String[] strs) {
   }
   ```
 
+<a id="greedy"></a>
+## 💰 Greedy
+
+
+### 455. Assign Cookies (Sort + Two Pointers)
+
+
+- **Core Flaw & Doubts:**
+    1. **Loop Bound Typo:** Wrote `i < s.length` while indexing `s` with `j`. Each pointer must be checked against its own array.
+    2. **Wrong Pointer Moved:** In the `else` (cookie too small), moved the child instead of the cookie.
+
+
+- **Key Learnings & Mental Blueprint:**
+    - **Pattern:** Match supply to demand, each used once, `supply >= demand` → Greedy (sort both).
+    - **Pointer Rule:** Cookie pointer moves **every** iteration. Child pointer moves **only on a match**.
+
+
+- **Optimal Template ($O(N \log N)$ Time / $O(1)$ Extra Space):**
+
+  ```java
+  public int findContentChildren(int[] g, int[] s) {
+      Arrays.sort(g);
+      Arrays.sort(s);
+      int i = 0;                                   // children satisfied
+      for (int j = 0; j < s.length && i < g.length; j++) {
+          if (g[i] <= s[j]) i++;                   // match: child done
+      }
+      return i;
+  }
+  ```
